@@ -46,6 +46,7 @@
 
   CR.Menu = {
     get muted() { return muted; },
+    hide() { layer.replaceChildren(); },
     setMuted(value) { muted = Boolean(value); },
     renderScreen(title, message, back = "menu") {
       layer.replaceChildren();
@@ -83,6 +84,7 @@
       label.textContent = "Preparing your flight...";
       layer.append(label);
     },
+    render: ctx => CR.Comet.draw(ctx, CR.Game.width * .5, CR.Game.height * .53, 0, 0, performance.now() / 1000),
     exit: () => layer.replaceChildren()
   });
 })();

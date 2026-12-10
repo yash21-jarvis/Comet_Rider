@@ -64,5 +64,11 @@
       requestAnimationFrame(frame);
     }
   };
+  states.set("playing", {
+    enter: () => { if (CR.Menu) CR.Menu.hide(); },
+    render: (renderCtx) => {
+      if (CR.Comet) CR.Comet.draw(renderCtx, width * .5, height * .53, 0, 0, 0);
+    }
+  });
   window.addEventListener("resize", resize);
 })();
