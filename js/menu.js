@@ -80,9 +80,14 @@
     enter: () => {
       layer.replaceChildren();
       CR.Player.reset(CR.Game.width, CR.Game.height);
+      CR.Samples.load(0, CR.Game.width, CR.Game.height);
     },
-    update: dt => CR.Player.update(dt, CR.Game.width, CR.Game.height),
+    update: dt => {
+      CR.Player.update(dt, CR.Game.width, CR.Game.height);
+      CR.Samples.update(dt);
+    },
     render: ctx => {
+      CR.Samples.draw(ctx);
       const player = CR.Player;
       CR.Comet.draw(ctx, player.x, player.y, player.vx, player.vy, performance.now() / 1000);
     },
