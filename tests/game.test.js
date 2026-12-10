@@ -45,12 +45,31 @@ test("all five levels keep their sample goals, timers and deterministic data", (
   });
 });
 
+test("theme defines the requested palette in one runtime object", () => {
+  const { CR } = runtime(["theme.js"]);
+  assert.deepEqual(Object.keys(CR.THEME.colors), [
+    "spaceBlack", "panel", "border", "text", "muted", "ionBlue",
+    "dustGold", "rockGray", "sampleOrange", "okGreen", "warningRed"
+  ]);
+  const stylesheet = fs.readFileSync(path.join(__dirname, "..", "css", "style.css"), "utf8");
+  for (const [name, color] of Object.entries(CR.THEME.colors)) {
+    assert.match(color, /^#[0-9a-f]{6}$/i);
+    const variable = `--theme-${name.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`;
+    const declaration = stylesheet.match(new RegExp(`${variable}:\\s*(#[\\da-f]{6});`, "i"));
+    assert.equal(declaration?.[1], color);
+  }
+  const hex = CR.THEME.colors.ionBlue.slice(1);
+  const value = Number.parseInt(hex, 16);
+  const expected = `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, 0.5)`;
+  assert.equal(CR.THEME.alpha("ionBlue", .5), expected);
+});
+
 test("game transitions call lifecycle hooks and dispatch update and render once", () => {
   const calls = [];
   let frame;
   const ctx = { setTransform() {}, fillRect() {}, save() {}, restore() {}, translate() {} };
   const canvas = { getContext: () => ctx };
-  const { CR } = runtime(["game.js"], {
+  const { CR } = runtime(["theme.js", "game.js"], {
     document: { querySelector: () => canvas },
     window: { addEventListener() {}, innerWidth: 800, innerHeight: 600, devicePixelRatio: 1 },
     requestAnimationFrame(callback) { frame = callback; }
@@ -129,7 +148,7 @@ test("moving blockers apply a hit cooldown instead of repeated frame damage", ()
 });
 
 test("shield absorbs one hit and magnet pulls nearby samples", () => {
-  const { CR } = runtime(["collision.js", "powerups.js"], {
+  const { CR } = runtime(["theme.js", "collision.js", "powerups.js"], {
     window: { addEventListener() {} }
   });
   CR.Game = { state: "playing" };

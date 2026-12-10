@@ -41,7 +41,7 @@
     const state = states.get(stateName);
     if (state.update) state.update(dt, stateData);
     if (CR.Particles) CR.Particles.update(dt);
-    ctx.fillStyle = "#070b1b";
+    ctx.fillStyle = CR.THEME.colors.spaceBlack;
     ctx.fillRect(0, 0, width, height);
     if (CR.Environment) {
       CR.Environment.update(dt);

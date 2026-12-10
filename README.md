@@ -1,12 +1,14 @@
 # Comet Rider
 
-Comet Rider is a lightweight, five-level arcade game built with HTML5 Canvas and vanilla JavaScript. Guide a comet and its tiny rider through deep space, collecting glowing samples while navigating moving obstacles and timed hazards.
+Comet Rider is a lightweight, five-level arcade game built with HTML5 Canvas and vanilla JavaScript. Guide a cratered comet and its tiny rider through deep space, collecting mission canisters while navigating moving obstacles and timed hazards. The interface and restrained art use a realistic deep-space mission palette throughout.
+
+The visual system is centralized in `js/theme.js` and mirrored by CSS custom properties: space black, instrument-panel gray, ion blue, dust gold, rock gray, sample orange, status green and warning red. Panels are flat and rectangular; the comet's ion tail and golden dust trail remain deliberately subdued.
 
 ## Features
 
 - Five repeatable, data-driven levels with ordered progression.
 - Smooth WASD / arrow-key movement, acceleration, friction and screen bounds.
-- Three-layer parallax starfield, nebulae, planets, drifting dust and a glowing comet trail.
+- Three-layer parallax starfield, nebulae, planets, drifting dust and restrained blue ion / golden dust trails.
 - Common and rare sample pickups, combo scoring, early-finish bonuses and floating score effects.
 - Moving blockers, drifting asteroids, timed solar flares and gravity wells.
 - A boost lane, one-hit shield and sample-attracting magnet in the final run.

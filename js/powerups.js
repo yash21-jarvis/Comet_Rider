@@ -14,8 +14,8 @@
       width: boostLane.width * width,
       height: boostLane.height * height
     } : null;
-    items = definitions.map((item, index) => ({
-      ...item, x: item.x * width, y: item.y * height, radius: 13, phase: index * 2, collected: false
+    items = definitions.map(item => ({
+      ...item, x: item.x * width, y: item.y * height, radius: 13, collected: false
     }));
     boostLeft = magnetLeft = shieldLeft = 0;
     shieldAvailable = false;
@@ -33,13 +33,12 @@
     }
     player.setSpeedMultiplier(boostLeft > 0 ? 1.55 : 1);
     for (const item of items) {
-      item.phase += dt * 2;
       if (!item.collected && CR.Collision.circleCircle(player, item)) {
         item.collected = true;
         if (item.type === "shield") { shieldAvailable = true; shieldLeft = 22; }
         if (item.type === "magnet") magnetLeft = 12;
         CR.Audio.pickup("rare");
-        CR.Particles.burst(item.x, item.y, item.type === "shield" ? "#8ef7d0" : "#c5a5ff", 16);
+        CR.Particles.burst(item.x, item.y, item.type === "shield" ? CR.THEME.colors.okGreen : CR.THEME.colors.ionBlue, 10);
       }
     }
   }
@@ -64,10 +63,11 @@
     return true;
   }
   function draw(ctx) {
+    const colors = CR.THEME.colors;
     if (lane) {
       ctx.save();
-      ctx.fillStyle = "rgba(80, 233, 255, .09)";
-      ctx.strokeStyle = "rgba(113, 236, 255, .45)";
+      ctx.fillStyle = CR.THEME.alpha("ionBlue", .08);
+      ctx.strokeStyle = CR.THEME.alpha("ionBlue", .45);
       ctx.setLineDash([12, 12]);
       ctx.fillRect(lane.x, lane.y, lane.width, lane.height);
       ctx.strokeRect(lane.x, lane.y, lane.width, lane.height);
@@ -75,14 +75,30 @@
     }
     for (const item of items) {
       if (item.collected) continue;
-      const color = item.type === "shield" ? "#8ef7d0" : "#c5a5ff";
+      const color = item.type === "shield" ? colors.okGreen : colors.ionBlue;
       ctx.save();
-      ctx.globalAlpha = .85 + Math.sin(item.phase) * .15;
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(item.x, item.y, item.radius + 3, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.strokeRect(item.x - 8, item.y - 8, 16, 16);
+      ctx.fillStyle = colors.panel;
+      ctx.fillRect(item.x - 5, item.y - 5, 10, 10);
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(item.x, item.y, item.radius * .55, 0, Math.PI * 2); ctx.fill();
+      if (item.type === "shield") {
+        ctx.beginPath();
+        ctx.moveTo(item.x, item.y - 5);
+        ctx.lineTo(item.x + 4, item.y - 3);
+        ctx.lineTo(item.x + 3, item.y + 2);
+        ctx.lineTo(item.x, item.y + 5);
+        ctx.lineTo(item.x - 3, item.y + 2);
+        ctx.lineTo(item.x - 4, item.y - 3);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(item.x, item.y, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = colors.ionBlue;
+        ctx.beginPath(); ctx.arc(item.x, item.y, 6, Math.PI * .15, Math.PI * .85); ctx.stroke();
+        ctx.beginPath(); ctx.arc(item.x, item.y, 6, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      }
       ctx.restore();
     }
   }

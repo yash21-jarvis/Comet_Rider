@@ -82,73 +82,101 @@
     return null;
   }
   function draw(ctx) {
+    const colors = CR.THEME.colors;
     for (const item of items) {
       ctx.save();
       if (item.type === "asteroid") {
         if (item.fast) {
-          ctx.globalAlpha = .4 + Math.sin(elapsed * 5 + item.phase) * .18;
-          ctx.strokeStyle = "#ffca8a";
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(item.x, item.y, item.radius + 11 + Math.sin(elapsed * 4) * 2, 0, Math.PI * 2); ctx.stroke();
-          ctx.globalAlpha = .65;
-          ctx.strokeStyle = "rgba(255, 159, 112, .65)";
-          ctx.beginPath(); ctx.moveTo(item.x - item.radius - 24, item.y); ctx.lineTo(item.x - item.radius - 8, item.y); ctx.stroke();
+          ctx.strokeStyle = CR.THEME.alpha("sampleOrange", .6);
+          ctx.lineWidth = 1;
+          ctx.setLineDash([4, 5]);
+          ctx.beginPath(); ctx.arc(item.x, item.y, item.radius + 10, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
         }
-        ctx.fillStyle = item.fast ? "#a28478" : "#59677f";
-        ctx.strokeStyle = item.fast ? "#ffc08a" : "#9eafc6";
-        ctx.lineWidth = item.fast ? 2 : 1;
+        const surface = ctx.createRadialGradient(item.x + item.radius * .35, item.y - item.radius * .32, 1, item.x, item.y, item.radius * 1.2);
+        surface.addColorStop(0, colors.rockGray);
+        surface.addColorStop(.7, colors.border);
+        surface.addColorStop(1, colors.spaceBlack);
+        ctx.fillStyle = surface;
+        ctx.strokeStyle = colors.muted;
+        ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(item.x, item.y, item.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.globalAlpha = .3;
-        ctx.fillStyle = "#192238";
-        ctx.beginPath(); ctx.arc(item.x - item.radius * .3, item.y - item.radius * .2, item.radius * .25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = CR.THEME.alpha("spaceBlack", .56);
+        ctx.beginPath(); ctx.arc(item.x - item.radius * .3, item.y - item.radius * .2, item.radius * .24, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(item.x + item.radius * .24, item.y + item.radius * .27, item.radius * .14, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = CR.THEME.alpha("muted", .45);
+        ctx.beginPath(); ctx.arc(item.x - item.radius * .3, item.y - item.radius * .2, item.radius * .24, Math.PI * 1.1, Math.PI * 1.8); ctx.stroke();
       } else {
         ctx.translate(item.x, item.y);
         ctx.rotate(.2);
-        ctx.fillStyle = "#253853";
-        ctx.strokeStyle = "#95c5e1";
+        ctx.fillStyle = colors.panel;
+        ctx.strokeStyle = colors.rockGray;
         ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(-22, -9, 44, 18, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#c8f2ff";
-        ctx.beginPath(); ctx.arc(-10, 0, 3, 0, Math.PI * 2); ctx.arc(10, 0, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-22, -9, 44, 18);
+        ctx.strokeRect(-22, -9, 44, 18);
+        ctx.fillStyle = colors.border;
+        ctx.fillRect(-17, -6, 34, 12);
+        ctx.fillStyle = colors.ionBlue;
+        ctx.fillRect(-14, -2, 5, 4);
+        ctx.fillRect(9, -2, 5, 4);
       }
       ctx.restore();
     }
     for (const hazard of hazards) {
       if (hazard.type === "well") {
         ctx.save();
-        ctx.strokeStyle = "rgba(176, 140, 255, .4)";
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = CR.THEME.alpha("ionBlue", .38);
+        ctx.lineWidth = 1;
+        ctx.setLineDash([7, 7]);
         for (let ring = 0; ring < 3; ring++) {
-          ctx.globalAlpha = .35 + Math.sin(elapsed * 2 + ring) * .12;
+          ctx.globalAlpha = .45 - ring * .08;
           ctx.beginPath();
-          ctx.ellipse(hazard.x, hazard.y, hazard.radius * (.45 + ring * .18), hazard.radius * (.45 + ring * .18) * .6, elapsed * .08, 0, Math.PI * 2);
+          ctx.ellipse(hazard.x, hazard.y, hazard.radius * (.45 + ring * .18), hazard.radius * (.45 + ring * .18) * .6, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
-        ctx.fillStyle = "rgba(126, 91, 220, .16)";
-        ctx.beginPath(); ctx.arc(hazard.x, hazard.y, 13, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       } else if (hazard.type === "flare") {
         const period = hazard.period || 7;
         const cycle = (elapsed + hazard.phase) % period;
         const warning = cycle < 1.5;
         const active = cycle >= 1.5 && cycle < 2.85;
-        ctx.save();
-        ctx.globalAlpha = active ? .8 : warning ? .25 + Math.sin(elapsed * 10) * .12 : .08;
-        ctx.fillStyle = active ? "#ffae6e" : "#ffd27d";
         const beamWidth = hazard.width * CR.Game.width;
-        ctx.fillRect(hazard.x - beamWidth / 2, hazard.y - (active ? 5 : 2), beamWidth, active ? 10 : 4);
+        ctx.save();
         if (warning) {
-          ctx.globalAlpha = .8;
-          ctx.strokeStyle = "#ffde8a";
-          ctx.setLineDash([6, 8]);
-          ctx.beginPath(); ctx.moveTo(hazard.x - beamWidth / 2, hazard.y); ctx.lineTo(hazard.x + beamWidth / 2, hazard.y); ctx.stroke();
+          ctx.globalAlpha = .65;
+          ctx.fillStyle = CR.THEME.alpha("warningRed", .14);
+          ctx.fillRect(hazard.x - beamWidth / 2, hazard.y - 24, beamWidth, 48);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(hazard.x - beamWidth / 2, hazard.y - 24, beamWidth, 48);
+          ctx.clip();
+          ctx.strokeStyle = CR.THEME.alpha("warningRed", .72);
+          ctx.lineWidth = 1;
+          for (let stripe = -48; stripe < beamWidth + 48; stripe += 16) {
+            ctx.beginPath();
+            ctx.moveTo(hazard.x - beamWidth / 2 + stripe, hazard.y + 24);
+            ctx.lineTo(hazard.x - beamWidth / 2 + stripe + 48, hazard.y - 24);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        if (active) {
+          ctx.strokeStyle = colors.warningRed;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(hazard.x - beamWidth / 2, hazard.y);
+          ctx.lineTo(hazard.x + beamWidth / 2, hazard.y);
+          ctx.stroke();
         }
         ctx.restore();
       }
     }
     if (hitFlash > 0) {
-      ctx.fillStyle = `rgba(255, 104, 132, ${hitFlash * .18})`;
-      ctx.fillRect(0, 0, CR.Game.width, CR.Game.height);
+      ctx.globalAlpha = hitFlash / .28 * .65;
+      ctx.strokeStyle = colors.warningRed;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, CR.Game.width - 8, CR.Game.height - 8);
+      ctx.globalAlpha = 1;
     }
   }
   CR.Obstacles = { get all() { return items; }, get hazards() { return hazards; }, load, update, draw, get hitFlash() { return hitFlash; } };

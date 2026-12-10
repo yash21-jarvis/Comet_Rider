@@ -25,29 +25,44 @@
   function collect(sample) {
     if (!sample || sample.collected) return false;
     sample.collected = true;
-    effects.push({ x: sample.x, y: sample.y, life: .45, maxLife: .45, color: sample.type === "rare" ? "#ffd078" : "#71efff" });
+    effects.push({ x: sample.x, y: sample.y, life: .45, maxLife: .45, color: CR.THEME.colors.sampleOrange });
     return true;
   }
   function draw(ctx) {
+    const colors = CR.THEME.colors;
     for (const sample of samples) {
       if (sample.collected) continue;
-      const pulse = 1 + Math.sin(sample.phase) * .12;
-      const color = sample.type === "rare" ? "#ffd078" : "#71efff";
+      const pulse = 1 + Math.sin(sample.phase) * .035;
+      const canisterWidth = sample.type === "rare" ? 13 : 11;
+      const canisterHeight = sample.type === "rare" ? 19 : 16;
       ctx.save();
-      ctx.globalAlpha = .22;
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(sample.x, sample.y, sample.radius * 2.8 * pulse, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = .96;
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(sample.x, sample.y, sample.radius * pulse, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.beginPath(); ctx.arc(sample.x - 2, sample.y - 2, sample.radius * .25, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(sample.x, sample.y);
+      ctx.rotate(Math.sin(sample.phase * .25) * .025);
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = colors.border;
+      ctx.strokeStyle = colors.muted;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-canisterWidth / 2, -canisterHeight / 2 + 2, canisterWidth, canisterHeight - 4, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = colors.sampleOrange;
+      ctx.fillRect(-canisterWidth / 2 - 1, -canisterHeight / 2, canisterWidth + 2, 4);
+      ctx.fillRect(-canisterWidth / 2 - 1, canisterHeight / 2 - 4, canisterWidth + 2, 4);
+      ctx.fillStyle = colors.ionBlue;
+      ctx.globalAlpha = .6;
+      ctx.fillRect(-canisterWidth / 2 + 2, -canisterHeight / 2 + 6, 2, canisterHeight - 12);
+      if (sample.type === "rare") {
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = colors.dustGold;
+        ctx.fillRect(canisterWidth / 2 - 3, -canisterHeight / 2 + 5, 2, canisterHeight - 10);
+      }
       ctx.restore();
     }
     for (const effect of effects) {
       ctx.globalAlpha = effect.life / effect.maxLife;
       ctx.strokeStyle = effect.color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(effect.x, effect.y, 10 + (1 - effect.life / effect.maxLife) * 28, 0, Math.PI * 2);
       ctx.stroke();

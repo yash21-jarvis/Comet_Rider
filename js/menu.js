@@ -22,17 +22,18 @@
     panel.setAttribute("aria-label", "Main menu");
     const eyebrow = document.createElement("p");
     eyebrow.className = "eyebrow";
-    eyebrow.textContent = "A COSMIC COLLECTION";
+    eyebrow.textContent = "DEEP SPACE RECONNAISSANCE";
     const title = document.createElement("h1");
+    title.className = "game-title";
     title.textContent = "COMET RIDER";
     const subtitle = document.createElement("p");
     subtitle.className = "menu-subtitle";
-    subtitle.textContent = "Find your way through the starlit unknown.";
+    subtitle.textContent = "Recover mission samples and navigate the field.";
     const actions = document.createElement("nav");
     actions.className = "menu-actions";
     actions.setAttribute("aria-label", "Main menu actions");
     actions.append(
-      button("Start Game", () => CR.Game.transition("playing", { level: 0 }), true),
+      button("START MISSION", () => CR.Game.transition("playing", { level: 0 }), true),
       button("Level Select", () => CR.Game.transition("levelSelect")),
       button("Instructions", () => CR.Game.transition("instructions")),
       button(`Sound: ${muted ? "Off" : "On"}`, () => {
@@ -77,7 +78,7 @@
     exit: () => layer.replaceChildren()
   });
   CR.Game.register("instructions", {
-    enter: () => CR.Menu.renderScreen("HOW TO RIDE", "Move with Arrow keys or WASD. Collect glowing samples and avoid obstacles. Press Space to pause."),
+    enter: () => CR.Menu.renderScreen("FLIGHT MANUAL", "Steer with Arrow keys or WASD. Recover orange-capped sample canisters and avoid marked hazards. Press Space to pause."),
     exit: () => layer.replaceChildren()
   });
   CR.Game.register("credits", {
@@ -112,14 +113,14 @@
       }
       if (CR.Obstacles.update(dt, CR.Player, CR.Game.width, CR.Game.height) && !CR.Powerups.absorbHit()) {
         attempt.lives -= 1;
-        CR.Particles.burst(CR.Player.x, CR.Player.y, "#ff7189", 20);
+        CR.Particles.burst(CR.Player.x, CR.Player.y, CR.THEME.colors.warningRed, 20);
         CR.Particles.shake();
         CR.Audio.hit();
       }
       for (const sample of CR.Samples.all) {
         if (!sample.collected && CR.Collision.circleCircle(CR.Player, sample) && CR.Samples.collect(sample)) {
           attempt.score = CR.Scoring.pickup(sample.type);
-          CR.Particles.burst(sample.x, sample.y, sample.type === "rare" ? "#ffd078" : "#71efff", 14);
+          CR.Particles.burst(sample.x, sample.y, sample.type === "rare" ? CR.THEME.colors.dustGold : CR.THEME.colors.sampleOrange, 14);
           CR.Audio.pickup(sample.type);
         }
       }

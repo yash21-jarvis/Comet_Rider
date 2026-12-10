@@ -46,9 +46,9 @@
     ctx.font = "600 15px 'DM Mono', monospace";
     for (const popup of popups) {
       ctx.globalAlpha = Math.min(1, popup.life);
-      ctx.fillStyle = "#fff1bd";
-      ctx.shadowColor = "#ffcf74";
-      ctx.shadowBlur = 12;
+      ctx.fillStyle = CR.THEME.colors.dustGold;
+      ctx.shadowColor = CR.THEME.alpha("dustGold", .35);
+      ctx.shadowBlur = 2;
       ctx.fillText(popup.text, popup.x, popup.y);
     }
     ctx.restore();
