@@ -72,9 +72,27 @@ button { font: inherit; }
 }
 .hud-level { color: #96eaff; }
 .hud-stat { white-space: nowrap; color: #d2daef; }
+.training-hints {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  width: min(700px, calc(100% - 24px));
+  padding: 11px 16px;
+  border: 1px solid rgba(164, 186, 255, .16);
+  border-radius: 999px;
+  background: rgba(11, 16, 38, .68);
+  color: #c3d4f4;
+  transform: translateX(-50%);
+  font: 500 .65rem "DM Mono", monospace;
+  letter-spacing: .07em;
+}
 @media (max-width: 700px) {
   #ui-layer { overflow: auto; }
   .hud-bar { flex-wrap: wrap; justify-content: space-between; gap: 7px 12px; top: 8px; padding: 9px 11px; font-size: .64rem; }
+  .training-hints { flex-wrap: wrap; gap: 7px 14px; bottom: 8px; border-radius: 14px; font-size: .58rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

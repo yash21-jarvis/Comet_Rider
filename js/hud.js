@@ -26,6 +26,11 @@
     sound.dataset.field = "sound";
     bar.append(level, score, samples, timer, lives, sound);
     layer.append(bar);
+    if (CR.Levels?.index === 0) {
+      const hints = text("div", "training-hints");
+      hints.innerHTML = "<span>MOVE · WASD / ARROWS</span><span>COLLECT · GLOWING ICE</span><span>PAUSE · SPACE</span>";
+      layer.append(hints);
+    }
     update();
   }
   function update(data = {}) {
@@ -43,6 +48,7 @@
   }
   function hide() {
     if (bar?.parentNode) bar.remove();
+    layer.querySelector(".training-hints")?.remove();
     bar = null;
   }
   CR.HUD = { show, update, hide };
