@@ -81,6 +81,10 @@
   CR.Game.register("playing", {
     enter: data => {
       layer.replaceChildren();
+      if (data?.resume) {
+        CR.HUD.show();
+        return;
+      }
       const level = CR.Levels.load(data?.level ?? 0, CR.Game.width, CR.Game.height);
       CR.Player.reset(CR.Game.width, CR.Game.height, level.start);
       CR.Obstacles.load(level.obstacles, CR.Game.width, CR.Game.height, level.hazards);
@@ -176,6 +180,15 @@
     },
     exit: () => layer.replaceChildren()
   });
+  CR.Game.register("paused", {
+    enter: () => showResult("PAUSED", "Take a breather. Your flight is safely suspended.", [
+      ["Resume", () => CR.Game.transition("playing", { level: CR.Levels.index, resume: true }), true],
+      ["Restart", () => CR.Game.transition("playing", { level: CR.Levels.index })],
+      ["Level Select", () => CR.Game.transition("levelSelect")],
+      ["Main Menu", () => CR.Game.transition("menu")]
+    ]),
+    exit: () => layer.replaceChildren()
+  });
   function showLevelSelect() {
     layer.replaceChildren();
     const progress = CR.Storage.get();
@@ -216,4 +229,16 @@
     layer.append(panel);
     launch.focus({ preventScroll: true });
   }
+  window.addEventListener("keydown", event => {
+    const key = event.key.toLowerCase();
+    const state = CR.Game.state;
+    if (key === " " && (state === "playing" || state === "paused")) {
+      event.preventDefault();
+      if (state === "playing") CR.Game.transition("paused");
+      else CR.Game.transition("playing", { level: CR.Levels.index, resume: true });
+    } else if (key === "r" && ["playing", "paused", "gameOver", "levelComplete"].includes(state)) {
+      event.preventDefault();
+      CR.Game.transition("playing", { level: CR.Levels.index });
+    }
+  });
 })();

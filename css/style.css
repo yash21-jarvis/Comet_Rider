@@ -74,6 +74,9 @@ button { font: inherit; }
 .hud-stat { white-space: nowrap; color: #d2daef; }
 .hud-power { color: #a9f6dd; white-space: nowrap; }
 .hud-power:not(:empty) { padding: 3px 8px; border-radius: 999px; background: conic-gradient(#62e9c5 var(--charge), rgba(98,233,197,.16) 0); }
+.hud-actions { display: flex; gap: 5px; pointer-events: auto; }
+.hud-button { padding: 6px 9px; border: 1px solid rgba(169,190,255,.25); border-radius: 8px; color: #e9f1ff; background: rgba(255,255,255,.06); cursor: pointer; font: 500 .65rem "DM Mono", monospace; }
+.hud-button:hover, .hud-button:focus-visible { border-color: #73dff6; background: rgba(103,216,245,.14); outline: none; }
 .training-hints {
   position: absolute;
   bottom: 20px;
@@ -105,6 +108,7 @@ button { font: inherit; }
 @media (max-width: 700px) {
   #ui-layer { overflow: auto; }
   .hud-bar { flex-wrap: wrap; justify-content: space-between; gap: 7px 12px; top: 8px; padding: 9px 11px; font-size: .64rem; }
+  .hud-actions { width: 100%; justify-content: center; }
   .training-hints { flex-wrap: wrap; gap: 7px 14px; bottom: 8px; border-radius: 14px; font-size: .58rem; }
   .level-grid { grid-template-columns: 1fr 1fr; }
   .level-card { min-height: 100px; padding: 10px; }

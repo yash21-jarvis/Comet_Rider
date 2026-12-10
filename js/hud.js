@@ -26,7 +26,22 @@
     power.dataset.field = "power";
     const sound = text("span", "hud-stat");
     sound.dataset.field = "sound";
-    bar.append(level, score, samples, timer, lives, power, sound);
+    const actions = text("nav", "hud-actions");
+    actions.setAttribute("aria-label", "Gameplay controls");
+    const pause = text("button", "hud-button");
+    pause.type = "button";
+    pause.textContent = "Pause";
+    pause.addEventListener("click", () => CR.Game.transition("paused"));
+    const restart = text("button", "hud-button");
+    restart.type = "button";
+    restart.textContent = "Restart";
+    restart.addEventListener("click", () => CR.Game.transition("playing", { level: CR.Levels.index }));
+    const menu = text("button", "hud-button");
+    menu.type = "button";
+    menu.textContent = "Menu";
+    menu.addEventListener("click", () => CR.Game.transition("menu"));
+    actions.append(pause, restart, menu);
+    bar.append(level, score, samples, timer, lives, power, sound, actions);
     layer.append(bar);
     if (CR.Levels?.index === 0) {
       const hints = text("div", "training-hints");
