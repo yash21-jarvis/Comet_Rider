@@ -81,17 +81,20 @@
       layer.replaceChildren();
       const level = CR.Levels.load(data?.level ?? 0, CR.Game.width, CR.Game.height);
       CR.Player.reset(CR.Game.width, CR.Game.height, level.start);
+      CR.Obstacles.load(level.obstacles, CR.Game.width, CR.Game.height);
       CR.HUD.show();
     },
     update: dt => {
       CR.Player.update(dt, CR.Game.width, CR.Game.height);
       CR.Samples.update(dt);
+      CR.Obstacles.update(dt, CR.Player, CR.Game.width, CR.Game.height);
       for (const sample of CR.Samples.all) {
         if (!sample.collected && CR.Collision.circleCircle(CR.Player, sample)) CR.Samples.collect(sample);
       }
       CR.HUD.update();
     },
     render: ctx => {
+      CR.Obstacles.draw(ctx);
       CR.Samples.draw(ctx);
       const player = CR.Player;
       CR.Comet.draw(ctx, player.x, player.y, player.vx, player.vy, performance.now() / 1000);
