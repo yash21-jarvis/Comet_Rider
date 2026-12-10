@@ -24,8 +24,10 @@
     lives.dataset.field = "lives";
     const power = text("span", "hud-power");
     power.dataset.field = "power";
-    const sound = text("span", "hud-stat");
+    const sound = text("button", "hud-button hud-sound");
+    sound.type = "button";
     sound.dataset.field = "sound";
+    sound.addEventListener("click", () => CR.Menu.toggleSound());
     const actions = text("nav", "hud-actions");
     actions.setAttribute("aria-label", "Gameplay controls");
     const pause = text("button", "hud-button");

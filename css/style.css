@@ -30,7 +30,9 @@ button { font: inherit; }
   text-align: center;
   pointer-events: auto;
   backdrop-filter: blur(16px);
+  animation: panel-in .32s cubic-bezier(.2,.8,.2,1) both;
 }
+@keyframes panel-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)) scale(.985); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 .menu-panel.compact { padding-block: 36px; }
 .eyebrow, .mono { font-family: "DM Mono", monospace; letter-spacing: .18em; }
 .eyebrow { color: #82e9ff; font-size: .73rem; }
@@ -75,6 +77,7 @@ button { font: inherit; }
 .hud-power { color: #a9f6dd; white-space: nowrap; }
 .hud-power:not(:empty) { padding: 3px 8px; border-radius: 999px; background: conic-gradient(#62e9c5 var(--charge), rgba(98,233,197,.16) 0); }
 .hud-actions { display: flex; gap: 5px; pointer-events: auto; }
+.hud-sound { pointer-events: auto; }
 .hud-button { padding: 6px 9px; border: 1px solid rgba(169,190,255,.25); border-radius: 8px; color: #e9f1ff; background: rgba(255,255,255,.06); cursor: pointer; font: 500 .65rem "DM Mono", monospace; }
 .hud-button:hover, .hud-button:focus-visible { border-color: #73dff6; background: rgba(103,216,245,.14); outline: none; }
 .training-hints {

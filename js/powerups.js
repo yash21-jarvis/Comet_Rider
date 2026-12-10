@@ -27,7 +27,10 @@
       shieldLeft = Math.max(0, shieldLeft - dt);
       if (shieldLeft === 0) shieldAvailable = false;
     }
-    if (lane && CR.Collision.circleRect(player, lane)) boostLeft = Math.max(boostLeft, 1.5);
+    if (lane && CR.Collision.circleRect(player, lane)) {
+      if (boostLeft <= dt) CR.Audio.boost();
+      boostLeft = Math.max(boostLeft, 1.5);
+    }
     player.setSpeedMultiplier(boostLeft > 0 ? 1.55 : 1);
     for (const item of items) {
       item.phase += dt * 2;
@@ -35,6 +38,8 @@
         item.collected = true;
         if (item.type === "shield") { shieldAvailable = true; shieldLeft = 22; }
         if (item.type === "magnet") magnetLeft = 12;
+        CR.Audio.pickup("rare");
+        CR.Particles.burst(item.x, item.y, item.type === "shield" ? "#8ef7d0" : "#c5a5ff", 16);
       }
     }
   }

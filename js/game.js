@@ -38,13 +38,22 @@
     lastTime = time;
     const state = states.get(stateName);
     if (state.update) state.update(dt, stateData);
+    if (CR.Particles) CR.Particles.update(dt);
     ctx.fillStyle = "#070b1b";
     ctx.fillRect(0, 0, width, height);
     if (CR.Environment) {
       CR.Environment.update(dt);
       CR.Environment.draw(ctx, width, height);
     }
-    if (state.render) state.render(ctx, width, height, stateData);
+    if (state.render) {
+      ctx.save();
+      if (CR.Particles) {
+        const offset = CR.Particles.offset();
+        ctx.translate(offset.x, offset.y);
+      }
+      state.render(ctx, width, height, stateData);
+      ctx.restore();
+    }
     requestAnimationFrame(frame);
   }
 

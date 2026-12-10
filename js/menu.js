@@ -10,6 +10,7 @@
     element.className = `menu-button${primary ? " primary" : ""}`;
     element.type = "button";
     element.textContent = label;
+    element.addEventListener("click", () => CR.Audio?.button());
     element.addEventListener("click", action);
     return element;
   }
@@ -35,8 +36,7 @@
       button("Level Select", () => CR.Game.transition("levelSelect")),
       button("Instructions", () => CR.Game.transition("instructions")),
       button(`Sound: ${muted ? "Off" : "On"}`, () => {
-        muted = !muted;
-        CR.Storage.setMuted(muted);
+        CR.Menu.toggleSound();
         showMenu();
       }),
       button("Credits", () => CR.Game.transition("credits"))
@@ -49,7 +49,12 @@
   CR.Menu = {
     get muted() { return muted; },
     hide() { layer.replaceChildren(); },
-    setMuted(value) { muted = Boolean(value); CR.Storage.setMuted(muted); },
+    setMuted(value) {
+      muted = Boolean(value);
+      CR.Storage.setMuted(muted);
+      CR.Audio?.setMuted(muted);
+    },
+    toggleSound() { CR.Menu.setMuted(!muted); },
     renderScreen(title, message, back = "menu") {
       layer.replaceChildren();
       const panel = document.createElement("section");
@@ -64,6 +69,7 @@
       panel.querySelector("button")?.focus({ preventScroll: true });
     }
   };
+  CR.Audio?.setMuted(muted);
 
   CR.Game.register("menu", { enter: showMenu, exit: () => layer.replaceChildren() });
   CR.Game.register("levelSelect", {
@@ -106,10 +112,15 @@
       }
       if (CR.Obstacles.update(dt, CR.Player, CR.Game.width, CR.Game.height) && !CR.Powerups.absorbHit()) {
         attempt.lives -= 1;
+        CR.Particles.burst(CR.Player.x, CR.Player.y, "#ff7189", 20);
+        CR.Particles.shake();
+        CR.Audio.hit();
       }
       for (const sample of CR.Samples.all) {
         if (!sample.collected && CR.Collision.circleCircle(CR.Player, sample) && CR.Samples.collect(sample)) {
           attempt.score = CR.Scoring.pickup(sample.type);
+          CR.Particles.burst(sample.x, sample.y, sample.type === "rare" ? "#ffd078" : "#71efff", 14);
+          CR.Audio.pickup(sample.type);
         }
       }
       CR.Scoring.update(dt);
@@ -118,10 +129,12 @@
       if (!attempt.finishing && gathered >= CR.Levels.current.required) {
         attempt.finishing = true;
         attempt.score = CR.Scoring.finish(attempt.timeLeft);
+        CR.Audio.win();
         const finalLevel = CR.Levels.index === CR.Levels.data.length - 1;
         setTimeout(() => CR.Game.transition(finalLevel ? "victory" : "levelComplete", { ...attempt }), 350);
       } else if (!attempt.finishing && (attempt.lives <= 0 || attempt.timeLeft === 0)) {
         attempt.finishing = true;
+        CR.Audio.lose();
         setTimeout(() => CR.Game.transition("gameOver", { reason: attempt.lives <= 0 ? "Out of lives" : "Time ran out" }), 350);
       }
     },
@@ -133,6 +146,7 @@
       const player = CR.Player;
       CR.Comet.draw(ctx, player.x, player.y, player.vx, player.vy, performance.now() / 1000);
       CR.Collision.drawDebug(ctx, player, CR.Samples.all);
+      CR.Particles.draw(ctx);
     },
     exit: () => { CR.HUD.hide(); layer.replaceChildren(); }
   });
@@ -232,6 +246,10 @@
   window.addEventListener("keydown", event => {
     const key = event.key.toLowerCase();
     const state = CR.Game.state;
+    if (key === "m") {
+      CR.Menu.toggleSound();
+      if (state === "menu") showMenu();
+    }
     if (key === " " && (state === "playing" || state === "paused")) {
       event.preventDefault();
       if (state === "playing") CR.Game.transition("paused");
