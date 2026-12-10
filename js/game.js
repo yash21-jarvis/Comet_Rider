@@ -18,6 +18,7 @@
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (CR.Environment) CR.Environment.configure(width, height);
     if (states.get(stateName)?.resize) states.get(stateName).resize(width, height);
   }
 
@@ -39,6 +40,10 @@
     if (state.update) state.update(dt, stateData);
     ctx.fillStyle = "#070b1b";
     ctx.fillRect(0, 0, width, height);
+    if (CR.Environment) {
+      CR.Environment.update(dt);
+      CR.Environment.draw(ctx, width, height);
+    }
     if (state.render) state.render(ctx, width, height, stateData);
     requestAnimationFrame(frame);
   }
