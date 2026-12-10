@@ -79,12 +79,13 @@
   CR.Game.register("playing", {
     enter: () => {
       layer.replaceChildren();
-      const label = document.createElement("p");
-      label.className = "loading-label";
-      label.textContent = "Preparing your flight...";
-      layer.append(label);
+      CR.Player.reset(CR.Game.width, CR.Game.height);
     },
-    render: ctx => CR.Comet.draw(ctx, CR.Game.width * .5, CR.Game.height * .53, 0, 0, performance.now() / 1000),
+    update: dt => CR.Player.update(dt, CR.Game.width, CR.Game.height),
+    render: ctx => {
+      const player = CR.Player;
+      CR.Comet.draw(ctx, player.x, player.y, player.vx, player.vy, performance.now() / 1000);
+    },
     exit: () => layer.replaceChildren()
   });
 })();
