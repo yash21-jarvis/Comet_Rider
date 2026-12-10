@@ -1,0 +1,63 @@
+(() => {
+  "use strict";
+  const CR = window.CometRider = window.CometRider || {};
+  const canvas = document.querySelector("#game-canvas");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const states = new Map();
+  let stateName = "menu";
+  let stateData = {};
+  let width = 0;
+  let height = 0;
+  let lastTime = 0;
+  let started = false;
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = Math.max(1, window.innerWidth);
+    height = Math.max(1, window.innerHeight);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (states.get(stateName)?.resize) states.get(stateName).resize(width, height);
+  }
+
+  function transition(next, data = {}) {
+    if (!states.has(next)) throw new Error(`Unknown game state: ${next}`);
+    const current = states.get(stateName);
+    if (current?.exit) current.exit(next);
+    stateName = next;
+    stateData = data;
+    const target = states.get(stateName);
+    if (target.enter) target.enter(data);
+  }
+
+  function frame(time) {
+    if (!started) return;
+    const dt = Math.min(Math.max((time - lastTime) / 1000 || 0, 0), 0.05);
+    lastTime = time;
+    const state = states.get(stateName);
+    if (state.update) state.update(dt, stateData);
+    ctx.fillStyle = "#070b1b";
+    ctx.fillRect(0, 0, width, height);
+    if (state.render) state.render(ctx, width, height, stateData);
+    requestAnimationFrame(frame);
+  }
+
+  CR.Game = {
+    canvas, ctx,
+    get width() { return width; },
+    get height() { return height; },
+    get state() { return stateName; },
+    get stateData() { return stateData; },
+    register(name, state) { states.set(name, state); },
+    transition,
+    start() {
+      if (started) return;
+      started = true;
+      resize();
+      transition(stateName);
+      requestAnimationFrame(frame);
+    }
+  };
+  window.addEventListener("resize", resize);
+})();
