@@ -16,6 +16,39 @@ body { background: #070b1b; }
 #game-canvas { display: block; width: 100%; height: 100%; }
 #ui-layer { position: absolute; inset: 0; pointer-events: none; }
 button { font: inherit; }
+.menu-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(460px, calc(100vw - 36px));
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid rgba(145, 174, 255, .22);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(20, 26, 57, .92), rgba(11, 14, 35, .9));
+  box-shadow: 0 24px 100px rgba(0, 0, 0, .45), inset 0 1px rgba(255,255,255,.06);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: auto;
+  backdrop-filter: blur(16px);
+}
+.menu-panel.compact { padding-block: 36px; }
+.eyebrow, .mono { font-family: "DM Mono", monospace; letter-spacing: .18em; }
+.eyebrow { color: #82e9ff; font-size: .73rem; }
+.menu-panel h1 { margin: 8px 0; font-size: clamp(2.4rem, 10vw, 4.5rem); line-height: .98; letter-spacing: -.07em; }
+.menu-subtitle { color: #aeb9d5; line-height: 1.6; }
+.menu-actions { display: grid; gap: 10px; margin-top: 28px; }
+.menu-button {
+  min-height: 48px;
+  border: 1px solid rgba(169, 190, 255, .18);
+  border-radius: 12px;
+  color: #e8edff;
+  background: rgba(255,255,255,.045);
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.menu-button:hover, .menu-button:focus-visible { transform: translateY(-2px); border-color: #73dff6; background: rgba(103, 216, 245, .12); outline: none; }
+.menu-button.primary { color: #07101f; border-color: transparent; background: linear-gradient(110deg, #72e8ff, #b5c3ff); font-weight: 700; }
+.loading-label { position: absolute; bottom: 24px; width: 100%; color: #d8e4ff; text-align: center; }
 
 @media (max-width: 700px) {
   #ui-layer { overflow: auto; }
