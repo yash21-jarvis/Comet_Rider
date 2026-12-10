@@ -10,6 +10,7 @@
   let height = 0;
   let lastTime = 0;
   let started = false;
+  let stateEntered = false;
 
   function resize() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -25,11 +26,12 @@
   function transition(next, data = {}) {
     if (!states.has(next)) throw new Error(`Unknown game state: ${next}`);
     const current = states.get(stateName);
-    if (current?.exit) current.exit(next);
+    if (stateEntered && current.exit) current.exit(next);
     stateName = next;
     stateData = data;
     const target = states.get(stateName);
     if (target.enter) target.enter(data);
+    stateEntered = true;
   }
 
   function frame(time) {
