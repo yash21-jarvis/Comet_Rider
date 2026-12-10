@@ -81,6 +81,7 @@
       layer.replaceChildren();
       CR.Player.reset(CR.Game.width, CR.Game.height);
       CR.Samples.load(0, CR.Game.width, CR.Game.height);
+      CR.HUD.show();
     },
     update: dt => {
       CR.Player.update(dt, CR.Game.width, CR.Game.height);
@@ -88,6 +89,7 @@
       for (const sample of CR.Samples.all) {
         if (!sample.collected && CR.Collision.circleCircle(CR.Player, sample)) CR.Samples.collect(sample);
       }
+      CR.HUD.update();
     },
     render: ctx => {
       CR.Samples.draw(ctx);
@@ -95,6 +97,6 @@
       CR.Comet.draw(ctx, player.x, player.y, player.vx, player.vy, performance.now() / 1000);
       CR.Collision.drawDebug(ctx, player, CR.Samples.all);
     },
-    exit: () => layer.replaceChildren()
+    exit: () => { CR.HUD.hide(); layer.replaceChildren(); }
   });
 })();
