@@ -2,7 +2,7 @@
   "use strict";
   const CR = window.CometRider;
   const layer = document.querySelector("#ui-layer");
-  let muted = false;
+  let muted = CR.Storage.get().muted;
   const attempt = { score: 0, lives: 3, timeLeft: null, finishing: false };
 
   function button(label, action, primary = false) {
@@ -36,6 +36,7 @@
       button("Instructions", () => CR.Game.transition("instructions")),
       button(`Sound: ${muted ? "Off" : "On"}`, () => {
         muted = !muted;
+        CR.Storage.setMuted(muted);
         showMenu();
       }),
       button("Credits", () => CR.Game.transition("credits"))
@@ -48,7 +49,7 @@
   CR.Menu = {
     get muted() { return muted; },
     hide() { layer.replaceChildren(); },
-    setMuted(value) { muted = Boolean(value); },
+    setMuted(value) { muted = Boolean(value); CR.Storage.setMuted(muted); },
     renderScreen(title, message, back = "menu") {
       layer.replaceChildren();
       const panel = document.createElement("section");
@@ -66,7 +67,7 @@
 
   CR.Game.register("menu", { enter: showMenu, exit: () => layer.replaceChildren() });
   CR.Game.register("levelSelect", {
-    enter: () => CR.Menu.renderScreen("LEVEL SELECT", "Choose a level to begin."),
+    enter: showLevelSelect,
     exit: () => layer.replaceChildren()
   });
   CR.Game.register("instructions", {
@@ -148,11 +149,14 @@
     nav.querySelector("button")?.focus({ preventScroll: true });
   }
   CR.Game.register("levelComplete", {
-    enter: () => showResult("LEVEL COMPLETE", `${CR.Levels.current.name} cleared · Score ${attempt.score}`, [
+    enter: () => {
+      CR.Storage.complete(CR.Levels.index, attempt.score);
+      showResult("LEVEL COMPLETE", `${CR.Levels.current.name} cleared · Score ${attempt.score}`, [
       ["Next Level", () => CR.Game.transition("playing", { level: CR.Levels.index + 1 }), true],
       ["Replay", () => CR.Game.transition("playing", { level: CR.Levels.index })],
       ["Main Menu", () => CR.Game.transition("menu")]
-    ]),
+      ]);
+    },
     exit: () => layer.replaceChildren()
   });
   CR.Game.register("gameOver", {
@@ -163,10 +167,53 @@
     exit: () => layer.replaceChildren()
   });
   CR.Game.register("victory", {
-    enter: () => showResult("COMET RIDER", `You crossed the deep space run with a score of ${attempt.score}. The galaxy is yours!`, [
-      ["Play Again", () => CR.Game.transition("playing", { level: 0 }), true],
-      ["Main Menu", () => CR.Game.transition("menu")]
-    ]),
+    enter: () => {
+      CR.Storage.complete(CR.Levels.index, attempt.score);
+      showResult("COMET RIDER", `You crossed the deep space run with a score of ${attempt.score}. The galaxy is yours!`, [
+        ["Play Again", () => CR.Game.transition("playing", { level: 0 }), true],
+        ["Main Menu", () => CR.Game.transition("menu")]
+      ]);
+    },
     exit: () => layer.replaceChildren()
   });
+  function showLevelSelect() {
+    layer.replaceChildren();
+    const progress = CR.Storage.get();
+    const panel = document.createElement("section");
+    panel.className = "menu-panel level-panel";
+    const heading = document.createElement("h1");
+    heading.textContent = "LEVEL SELECT";
+    const grid = document.createElement("div");
+    grid.className = "level-grid";
+    let selected = Math.min(progress.unlocked - 1, 4);
+    CR.Levels.data.forEach((level, index) => {
+      const unlocked = index < progress.unlocked;
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `level-card${index === selected ? " selected" : ""}`;
+      card.disabled = !unlocked;
+      card.setAttribute("aria-pressed", String(index === selected));
+      card.innerHTML = `<span class="level-number">LEVEL ${String(index + 1).padStart(2, "0")}</span><strong></strong><span class="level-meta"></span><span class="level-best"></span>`;
+      card.querySelector("strong").textContent = unlocked ? level.name : "Locked";
+      card.querySelector(".level-meta").textContent = unlocked ? level.difficulty : "Complete the previous level";
+      card.querySelector(".level-best").textContent = unlocked ? `Best score ${progress.bestScores[index]}` : "LOCKED";
+      card.addEventListener("click", () => {
+        selected = index;
+        for (const other of grid.children) {
+          other.classList.toggle("selected", other === card);
+          other.setAttribute("aria-pressed", String(other === card));
+        }
+        launch.disabled = false;
+      });
+      grid.append(card);
+    });
+    const actions = document.createElement("div");
+    actions.className = "level-actions";
+    const back = button("Back to Menu", () => CR.Game.transition("menu"));
+    const launch = button("Launch Level", () => CR.Game.transition("playing", { level: selected }), true);
+    actions.append(back, launch);
+    panel.append(heading, grid, actions);
+    layer.append(panel);
+    launch.focus({ preventScroll: true });
+  }
 })();

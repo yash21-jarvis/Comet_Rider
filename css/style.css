@@ -91,10 +91,23 @@ button { font: inherit; }
   font: 500 .65rem "DM Mono", monospace;
   letter-spacing: .07em;
 }
+.level-panel { width: min(840px, calc(100vw - 28px)); max-height: calc(100vh - 28px); overflow: auto; }
+.level-panel h1 { font-size: clamp(2rem, 6vw, 3.2rem); }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 22px 0; }
+.level-card { display: grid; gap: 7px; min-height: 116px; padding: 14px; border: 1px solid rgba(169,190,255,.2); border-radius: 14px; background: rgba(255,255,255,.04); color: #eff3ff; text-align: left; cursor: pointer; }
+.level-card.selected, .level-card:hover:not(:disabled) { border-color: #73dff6; background: rgba(103,216,245,.1); }
+.level-card:disabled { opacity: .43; cursor: not-allowed; }
+.level-card strong { font-size: 1rem; }
+.level-number, .level-meta, .level-best { color: #aab8d5; font: 500 .65rem "DM Mono", monospace; }
+.level-number { color: #7fe6f5; letter-spacing: .12em; }
+.level-actions { display: flex; justify-content: center; gap: 10px; }
+.level-actions .menu-button { flex: 1; }
 @media (max-width: 700px) {
   #ui-layer { overflow: auto; }
   .hud-bar { flex-wrap: wrap; justify-content: space-between; gap: 7px 12px; top: 8px; padding: 9px 11px; font-size: .64rem; }
   .training-hints { flex-wrap: wrap; gap: 7px 14px; bottom: 8px; border-radius: 14px; font-size: .58rem; }
+  .level-grid { grid-template-columns: 1fr 1fr; }
+  .level-card { min-height: 100px; padding: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
