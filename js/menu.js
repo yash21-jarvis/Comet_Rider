@@ -82,7 +82,7 @@
       layer.replaceChildren();
       const level = CR.Levels.load(data?.level ?? 0, CR.Game.width, CR.Game.height);
       CR.Player.reset(CR.Game.width, CR.Game.height, level.start);
-      CR.Obstacles.load(level.obstacles, CR.Game.width, CR.Game.height);
+      CR.Obstacles.load(level.obstacles, CR.Game.width, CR.Game.height, level.hazards);
       attempt.score = 0;
       attempt.lives = 3;
       attempt.timeLeft = level.timeLimit;

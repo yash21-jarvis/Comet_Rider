@@ -2,14 +2,22 @@
   "use strict";
   const CR = window.CometRider = window.CometRider || {};
   let items = [];
+  let hazards = [];
   let elapsed = 0;
   let hitCooldown = 0;
   let hitFlash = 0;
 
-  function load(definitions, width, height) {
+  function load(definitions, width, height, hazardDefinitions = []) {
     elapsed = 0;
     hitCooldown = 0;
     hitFlash = 0;
+    hazards = hazardDefinitions.map(item => ({
+      ...item,
+      x: item.x * width,
+      y: item.y * height,
+      radius: item.radius || 100,
+      phase: item.phase || 0
+    }));
     items = definitions.map((definition, index) => ({
       ...definition,
       cx: definition.x * width,
@@ -37,17 +45,38 @@
         item.y = item.cy + Math.sin(elapsed * (item.speed || .5) * .7 + item.phase) * 22;
       }
     }
+    for (const hazard of hazards) {
+      if (hazard.type === "well") {
+        const dx = hazard.x - player.x;
+        const dy = hazard.y - player.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 0 && distance < hazard.radius) {
+          const force = (hazard.strength || 18) * (1 - distance / hazard.radius);
+          player.vx += dx / distance * force * dt;
+          player.vy += dy / distance * force * dt;
+        }
+      }
+    }
     if (player && hitCooldown <= 0) {
       const hit = items.find(item => {
         const radius = item.radius || 22;
         return CR.Collision.circleCircle(player, { x: item.x, y: item.y, radius: item.type === "asteroid" ? radius : 18 });
       });
-      if (hit) {
+      const activeFlare = hazards.find(hazard => {
+        if (hazard.type !== "flare") return false;
+        const period = hazard.period || 7;
+        const cycle = (elapsed + hazard.phase) % period;
+        const active = cycle >= 1.5 && cycle < 2.85;
+        const beamWidth = hazard.width * width;
+        return active && Math.abs(player.y - hazard.y) < player.radius + 5 &&
+          Math.abs(player.x - hazard.x) < beamWidth / 2;
+      });
+      if (hit || activeFlare) {
         hitCooldown = .85;
         hitFlash = .28;
         player.vx *= .55;
         player.vy *= .55;
-        return hit;
+        return hit || activeFlare;
       }
     }
     return null;
@@ -84,10 +113,43 @@
       }
       ctx.restore();
     }
+    for (const hazard of hazards) {
+      if (hazard.type === "well") {
+        ctx.save();
+        ctx.strokeStyle = "rgba(176, 140, 255, .4)";
+        ctx.lineWidth = 1.5;
+        for (let ring = 0; ring < 3; ring++) {
+          ctx.globalAlpha = .35 + Math.sin(elapsed * 2 + ring) * .12;
+          ctx.beginPath();
+          ctx.ellipse(hazard.x, hazard.y, hazard.radius * (.45 + ring * .18), hazard.radius * (.45 + ring * .18) * .6, elapsed * .08, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(126, 91, 220, .16)";
+        ctx.beginPath(); ctx.arc(hazard.x, hazard.y, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (hazard.type === "flare") {
+        const period = hazard.period || 7;
+        const cycle = (elapsed + hazard.phase) % period;
+        const warning = cycle < 1.5;
+        const active = cycle >= 1.5 && cycle < 2.85;
+        ctx.save();
+        ctx.globalAlpha = active ? .8 : warning ? .25 + Math.sin(elapsed * 10) * .12 : .08;
+        ctx.fillStyle = active ? "#ffae6e" : "#ffd27d";
+        const beamWidth = hazard.width * CR.Game.width;
+        ctx.fillRect(hazard.x - beamWidth / 2, hazard.y - (active ? 5 : 2), beamWidth, active ? 10 : 4);
+        if (warning) {
+          ctx.globalAlpha = .8;
+          ctx.strokeStyle = "#ffde8a";
+          ctx.setLineDash([6, 8]);
+          ctx.beginPath(); ctx.moveTo(hazard.x - beamWidth / 2, hazard.y); ctx.lineTo(hazard.x + beamWidth / 2, hazard.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
     if (hitFlash > 0) {
       ctx.fillStyle = `rgba(255, 104, 132, ${hitFlash * .18})`;
       ctx.fillRect(0, 0, CR.Game.width, CR.Game.height);
     }
   }
-  CR.Obstacles = { get all() { return items; }, load, update, draw, get hitFlash() { return hitFlash; } };
+  CR.Obstacles = { get all() { return items; }, get hazards() { return hazards; }, load, update, draw, get hitFlash() { return hitFlash; } };
 })();
