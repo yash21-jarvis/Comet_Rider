@@ -83,6 +83,7 @@
       const level = CR.Levels.load(data?.level ?? 0, CR.Game.width, CR.Game.height);
       CR.Player.reset(CR.Game.width, CR.Game.height, level.start);
       CR.Obstacles.load(level.obstacles, CR.Game.width, CR.Game.height, level.hazards);
+      CR.Powerups.load(level.powerups, level.boostLane, CR.Game.width, CR.Game.height);
       attempt.score = 0;
       attempt.lives = 3;
       attempt.timeLeft = level.timeLimit;
@@ -91,12 +92,14 @@
       CR.HUD.show();
     },
     update: dt => {
+      CR.Powerups.update(dt, CR.Player);
       CR.Player.update(dt, CR.Game.width, CR.Game.height);
       CR.Samples.update(dt);
+      CR.Powerups.pullSamples(dt, CR.Player, CR.Samples.all);
       if (Number.isFinite(attempt.timeLeft)) {
         attempt.timeLeft = Math.max(0, attempt.timeLeft - dt);
       }
-      if (CR.Obstacles.update(dt, CR.Player, CR.Game.width, CR.Game.height)) {
+      if (CR.Obstacles.update(dt, CR.Player, CR.Game.width, CR.Game.height) && !CR.Powerups.absorbHit()) {
         attempt.lives -= 1;
       }
       for (const sample of CR.Samples.all) {
@@ -119,6 +122,7 @@
     },
     render: ctx => {
       CR.Obstacles.draw(ctx);
+      CR.Powerups.draw(ctx);
       CR.Samples.draw(ctx);
       CR.Scoring.draw(ctx);
       const player = CR.Player;

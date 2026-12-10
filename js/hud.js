@@ -22,9 +22,11 @@
     timer.dataset.field = "timer";
     const lives = text("span", "hud-stat");
     lives.dataset.field = "lives";
+    const power = text("span", "hud-power");
+    power.dataset.field = "power";
     const sound = text("span", "hud-stat");
     sound.dataset.field = "sound";
-    bar.append(level, score, samples, timer, lives, sound);
+    bar.append(level, score, samples, timer, lives, power, sound);
     layer.append(bar);
     if (CR.Levels?.index === 0) {
       const hints = text("div", "training-hints");
@@ -44,6 +46,11 @@
     bar.querySelector('[data-field="samples"]').textContent = `SAMPLES ${gathered}/${required}`;
     bar.querySelector('[data-field="timer"]').textContent = Number.isFinite(time) ? `TIME ${Math.ceil(time)}s` : "NO LIMIT";
     bar.querySelector('[data-field="lives"]').textContent = `LIVES ${data.lives ?? 3}`;
+    const power = CR.Powerups?.status;
+    const powerNode = bar.querySelector('[data-field="power"]');
+    powerNode.textContent = power ? power.label.toUpperCase() : "";
+    powerNode.style.setProperty("--charge", `${power ? power.remaining / power.duration * 100 : 0}%`);
+    powerNode.setAttribute("aria-label", power ? `${power.label} active for ${Math.ceil(power.remaining)} seconds` : "No active power-up");
     bar.querySelector('[data-field="sound"]').textContent = `SOUND ${CR.Menu?.muted ? "OFF" : "ON"}`;
   }
   function hide() {

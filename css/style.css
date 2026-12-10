@@ -72,6 +72,8 @@ button { font: inherit; }
 }
 .hud-level { color: #96eaff; }
 .hud-stat { white-space: nowrap; color: #d2daef; }
+.hud-power { color: #a9f6dd; white-space: nowrap; }
+.hud-power:not(:empty) { padding: 3px 8px; border-radius: 999px; background: conic-gradient(#62e9c5 var(--charge), rgba(98,233,197,.16) 0); }
 .training-hints {
   position: absolute;
   bottom: 20px;
