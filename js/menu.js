@@ -3,6 +3,7 @@
   const CR = window.CometRider;
   const layer = document.querySelector("#ui-layer");
   let muted = false;
+  const attempt = { score: 0, lives: 3, timeLeft: null, finishing: false };
 
   function button(label, action, primary = false) {
     const element = document.createElement("button");
@@ -82,16 +83,34 @@
       const level = CR.Levels.load(data?.level ?? 0, CR.Game.width, CR.Game.height);
       CR.Player.reset(CR.Game.width, CR.Game.height, level.start);
       CR.Obstacles.load(level.obstacles, CR.Game.width, CR.Game.height);
+      attempt.score = 0;
+      attempt.lives = 3;
+      attempt.timeLeft = level.timeLimit;
+      attempt.finishing = false;
       CR.HUD.show();
     },
     update: dt => {
       CR.Player.update(dt, CR.Game.width, CR.Game.height);
       CR.Samples.update(dt);
-      CR.Obstacles.update(dt, CR.Player, CR.Game.width, CR.Game.height);
+      if (Number.isFinite(attempt.timeLeft)) {
+        attempt.timeLeft = Math.max(0, attempt.timeLeft - dt);
+      }
+      if (CR.Obstacles.update(dt, CR.Player, CR.Game.width, CR.Game.height)) {
+        attempt.lives -= 1;
+      }
       for (const sample of CR.Samples.all) {
         if (!sample.collected && CR.Collision.circleCircle(CR.Player, sample)) CR.Samples.collect(sample);
       }
-      CR.HUD.update();
+      CR.HUD.update(attempt);
+      const gathered = CR.Samples.all.filter(sample => sample.collected).length;
+      if (!attempt.finishing && gathered >= CR.Levels.current.required) {
+        attempt.finishing = true;
+        const finalLevel = CR.Levels.index === CR.Levels.data.length - 1;
+        setTimeout(() => CR.Game.transition(finalLevel ? "victory" : "levelComplete", { ...attempt }), 350);
+      } else if (!attempt.finishing && (attempt.lives <= 0 || attempt.timeLeft === 0)) {
+        attempt.finishing = true;
+        setTimeout(() => CR.Game.transition("gameOver", { reason: attempt.lives <= 0 ? "Out of lives" : "Time ran out" }), 350);
+      }
     },
     render: ctx => {
       CR.Obstacles.draw(ctx);
@@ -101,5 +120,43 @@
       CR.Collision.drawDebug(ctx, player, CR.Samples.all);
     },
     exit: () => { CR.HUD.hide(); layer.replaceChildren(); }
+  });
+  function showResult(title, message, actions) {
+    layer.replaceChildren();
+    const panel = document.createElement("section");
+    panel.className = "menu-panel compact";
+    const heading = document.createElement("h1");
+    heading.textContent = title;
+    const copy = document.createElement("p");
+    copy.className = "menu-subtitle";
+    copy.textContent = message;
+    const nav = document.createElement("nav");
+    nav.className = "menu-actions";
+    for (const [label, action, primary] of actions) nav.append(button(label, action, primary));
+    panel.append(heading, copy, nav);
+    layer.append(panel);
+    nav.querySelector("button")?.focus({ preventScroll: true });
+  }
+  CR.Game.register("levelComplete", {
+    enter: () => showResult("LEVEL COMPLETE", `${CR.Levels.current.name} cleared · Score ${attempt.score}`, [
+      ["Next Level", () => CR.Game.transition("playing", { level: CR.Levels.index + 1 }), true],
+      ["Replay", () => CR.Game.transition("playing", { level: CR.Levels.index })],
+      ["Main Menu", () => CR.Game.transition("menu")]
+    ]),
+    exit: () => layer.replaceChildren()
+  });
+  CR.Game.register("gameOver", {
+    enter: data => showResult("FLIGHT ENDED", `${data?.reason || "Try again"} · You collected ${CR.Samples.all.filter(sample => sample.collected).length} samples.`, [
+      ["Retry Level", () => CR.Game.transition("playing", { level: CR.Levels.index }), true],
+      ["Main Menu", () => CR.Game.transition("menu")]
+    ]),
+    exit: () => layer.replaceChildren()
+  });
+  CR.Game.register("victory", {
+    enter: () => showResult("COMET RIDER", `You crossed the deep space run with a score of ${attempt.score}. The galaxy is yours!`, [
+      ["Play Again", () => CR.Game.transition("playing", { level: 0 }), true],
+      ["Main Menu", () => CR.Game.transition("menu")]
+    ]),
+    exit: () => layer.replaceChildren()
   });
 })();
