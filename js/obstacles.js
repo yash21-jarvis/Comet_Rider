@@ -56,6 +56,15 @@
     for (const item of items) {
       ctx.save();
       if (item.type === "asteroid") {
+        if (item.fast) {
+          ctx.globalAlpha = .4 + Math.sin(elapsed * 5 + item.phase) * .18;
+          ctx.strokeStyle = "#ffca8a";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(item.x, item.y, item.radius + 11 + Math.sin(elapsed * 4) * 2, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = .65;
+          ctx.strokeStyle = "rgba(255, 159, 112, .65)";
+          ctx.beginPath(); ctx.moveTo(item.x - item.radius - 24, item.y); ctx.lineTo(item.x - item.radius - 8, item.y); ctx.stroke();
+        }
         ctx.fillStyle = item.fast ? "#a28478" : "#59677f";
         ctx.strokeStyle = item.fast ? "#ffc08a" : "#9eafc6";
         ctx.lineWidth = item.fast ? 2 : 1;
