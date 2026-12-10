@@ -87,6 +87,7 @@
       attempt.lives = 3;
       attempt.timeLeft = level.timeLimit;
       attempt.finishing = false;
+      CR.Scoring.reset();
       CR.HUD.show();
     },
     update: dt => {
@@ -99,12 +100,16 @@
         attempt.lives -= 1;
       }
       for (const sample of CR.Samples.all) {
-        if (!sample.collected && CR.Collision.circleCircle(CR.Player, sample)) CR.Samples.collect(sample);
+        if (!sample.collected && CR.Collision.circleCircle(CR.Player, sample) && CR.Samples.collect(sample)) {
+          attempt.score = CR.Scoring.pickup(sample.type);
+        }
       }
+      CR.Scoring.update(dt);
       CR.HUD.update(attempt);
       const gathered = CR.Samples.all.filter(sample => sample.collected).length;
       if (!attempt.finishing && gathered >= CR.Levels.current.required) {
         attempt.finishing = true;
+        attempt.score = CR.Scoring.finish(attempt.timeLeft);
         const finalLevel = CR.Levels.index === CR.Levels.data.length - 1;
         setTimeout(() => CR.Game.transition(finalLevel ? "victory" : "levelComplete", { ...attempt }), 350);
       } else if (!attempt.finishing && (attempt.lives <= 0 || attempt.timeLeft === 0)) {
@@ -115,6 +120,7 @@
     render: ctx => {
       CR.Obstacles.draw(ctx);
       CR.Samples.draw(ctx);
+      CR.Scoring.draw(ctx);
       const player = CR.Player;
       CR.Comet.draw(ctx, player.x, player.y, player.vx, player.vy, performance.now() / 1000);
       CR.Collision.drawDebug(ctx, player, CR.Samples.all);
