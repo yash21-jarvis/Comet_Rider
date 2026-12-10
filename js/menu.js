@@ -77,10 +77,10 @@
     exit: () => layer.replaceChildren()
   });
   CR.Game.register("playing", {
-    enter: () => {
+    enter: data => {
       layer.replaceChildren();
-      CR.Player.reset(CR.Game.width, CR.Game.height);
-      CR.Samples.load(0, CR.Game.width, CR.Game.height);
+      const level = CR.Levels.load(data?.level ?? 0, CR.Game.width, CR.Game.height);
+      CR.Player.reset(CR.Game.width, CR.Game.height, level.start);
       CR.HUD.show();
     },
     update: dt => {
